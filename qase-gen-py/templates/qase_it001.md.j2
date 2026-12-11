@@ -1,0 +1,114 @@
+---
+jira_issue: {{ doc.jira_issue }}
+epic: "{{ doc.epic }}"
+us_title: "{{ doc.us_title }}"
+---
+
+# {{ doc.epic }}
+
+## US-{{ doc.us_numero }}: {{ doc.us_title }}
+
+# Acceptance Criteria
+{% for c in doc.criterios_aceite %}
+## {{ c.id }} - Scenario: {{ c.titulo }}
+
+### Pre-conditions
+{% if c.pre_conditions | length > 0 -%}
+{% for pre in c.pre_conditions -%}
+{{ pre }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Post-conditions
+{% if c.post_conditions | length > 0 -%}
+{% for post in c.post_conditions -%}
+{{ post }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Parameters
+{% if c.parameters | length > 0 -%}
+{% for param in c.parameters -%}
+- {{ param }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Gherkin
+```gherkin
+{{ c.gherkin }}
+```
+{% endfor %}
+# Test Cases
+{% for t in doc.casos_teste %}
+## {{ t.id }}: {{ t.titulo }}
+
+### Description
+Valida que {{ t.titulo | lower }}.
+
+### Related AC
+{{ t.related_ac if t.related_ac else "-" }}
+
+### Pre-conditions
+{% if t.pre_conditions | length > 0 -%}
+{% for pre in t.pre_conditions -%}
+{{ pre }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Post-conditions
+{% if t.post_conditions | length > 0 -%}
+{% for post in t.post_conditions -%}
+{{ post }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Parameters
+{% if t.parameters | length > 0 -%}
+{% for param in t.parameters -%}
+- {{ param }}
+{% endfor -%}
+{% else -%}
+-
+{% endif %}
+### Gherkin
+```gherkin
+{{ t.gherkin }}
+```
+{% endfor %}
+---
+
+# Checklist de Pendências (auditoria automática)
+{% set pendencias = [] -%}
+{% if doc.epic_numero == "0" -%}
+{% set _ = pendencias.append("US sem Épico vinculado no Jira.") -%}
+{% endif -%}
+{% if doc.criterios_aceite | length == 0 -%}
+{% set _ = pendencias.append("Nenhum Critério de Aceitação identificado na descrição.") -%}
+{% endif -%}
+{% if doc.casos_teste | length == 0 -%}
+{% set _ = pendencias.append("Nenhum Caso de Teste identificado na descrição.") -%}
+{% endif -%}
+{% for c in doc.criterios_aceite + doc.casos_teste -%}
+{% if "Given" not in c.gherkin -%}
+{% set _ = pendencias.append(c.id ~ " (" ~ c.titulo ~ "): sem passo 'Given'.") -%}
+{% endif -%}
+{% for linha in c.gherkin.split("\n") -%}
+{% if linha.startswith("When ") and (" and " in linha.lower() or " e " in linha.lower()) -%}
+{% set _ = pendencias.append(c.id ~ " (" ~ c.titulo ~ "): ação composta no 'When' — quebre em passos separados.") -%}
+{% endif -%}
+{% endfor -%}
+{% if c.related_ac is none and c.id.startswith("TC") -%}
+{% set _ = pendencias.append(c.id ~ " (" ~ c.titulo ~ "): sem 'Related AC' definido.") -%}
+{% endif -%}
+{% endfor %}
+{% if pendencias | length > 0 -%}
+{% for p in pendencias %}- [ ] {{ p }}
+{% endfor -%}
+{% else -%}
+- [x] Nenhuma pendência identificada.
+{% endif -%}

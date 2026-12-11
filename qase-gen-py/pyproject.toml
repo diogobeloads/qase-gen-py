@@ -1,0 +1,21 @@
+[project]
+name = "qase-gen"
+version = "0.1.0"
+description = "Gerador de Markdown no padrão Edge IT-001 a partir de Histórias de Usuário do Jira para cadastro no Qase.io"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.31",
+    "Jinja2>=3.1",
+    "python-dotenv>=1.0",
+    "questionary>=2.0",
+]
+
+[project.scripts]
+qase-gen = "qase_gen.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["qase_gen"]

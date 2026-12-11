@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+/saida_qase
+.env
+*.log
+*.egg-info/
+build/
+dist/
